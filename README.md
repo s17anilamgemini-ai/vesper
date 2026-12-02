@@ -1,14 +1,20 @@
 # VESPER
 
-**S17AG · Windows x64 VST3 · 0.7.16**
+**S17AG · Windows x64 VST3 · 0.7.19**
 
 **把总线和母带收尾放进同一个插件。** VESPER 适合已经有明确听感目标、想自己决定 EQ、压缩、染色和响度做到哪一步的制作人。可以只开一个模块，也可以串起整条处理链。
 
-[下载 Windows 插件](https://github.com/s17anilamgemini-ai/vesper/releases/download/v0.7.16/VESPER-0.7.16-Windows-VST3.zip) · [下载对应源码](https://github.com/s17anilamgemini-ai/vesper/releases/download/v0.7.16/VESPER-0.7.16-source.zip) · [版本说明](https://github.com/s17anilamgemini-ai/vesper/releases/tag/v0.7.16)
+[下载 Windows 插件](https://github.com/s17anilamgemini-ai/vesper/releases/download/v0.7.19/VESPER-0.7.19-Windows-VST3.zip) · [下载对应源码](https://github.com/s17anilamgemini-ai/vesper/releases/download/v0.7.19/VESPER-0.7.19-source.zip) · [版本说明](https://github.com/s17anilamgemini-ai/vesper/releases/tag/v0.7.19)
 
 ![天穹：波形、削峰与限制的监视界面](ui-preview.png)
 
 *天穹：波形、削峰与限制的监视界面*
+
+## 0.7.19
+
+- 顶栏 **Input** 调节进链电平，**Output** 调节整条处理链之后的最终电平。Output 在限制器之后，不会改变限制器的增益衰减；正增益可能令最终 True Peak 高过 Ceiling，导出前请看最终输出表。
+- 双击 Input / Output、EQ 频率／增益／Q 的数字可直接输入；Enter 确认，Esc 取消。Pultec 的提升、衰减和带宽同样可以直接输入。
+- EQ 增益推子与节点同步，支持的数字曲线可切换到 Q 32。优化分段独听提示，频段逐级混合保留统一入口。
 
 ## 主要功能
 
@@ -34,7 +40,7 @@
 
 **校正频谱 → 整理动态与声场 → 选择性染色 → 控制输出峰值。** 这是排查和调音的顺序，不是内部信号路由图。问题不在某一段，就不用开对应模块。
 
-天穹里的软削峰适合先接住短促的尖峰，限制器负责约束输出。推响时先听踢鼓的起音和低频的收尾：踢鼓变扁、低音拖尾或整首随拍子起伏，都比响度数字更能说明已经推过头。用波形、增益衰减和 True Peak 交叉检查，再用等响 A/B 确认。Delta 适合听改动集中在哪里，不用把差值当成成品音色来评价。
+天穹里的软削峰适合先接住短促的尖峰，限制器负责约束限幅级的输出；顶栏 Output 若再加正增益，最终峰值可能超过 Ceiling。推响时先听踢鼓的起音和低频的收尾：踢鼓变扁、低音拖尾或整首随拍子起伏，都比响度数字更能说明已经推过头。用波形、增益衰减和最终 True Peak 交叉检查，再用等响 A/B 确认。Delta 适合听改动集中在哪里，不用把差值当成成品音色来评价。
 
 **总线和最终母带的用法不同。** 放在鼓组、乐器或混音总线上时，可以只用动态、染色或 EQ，把最后的输出峰值控制留给母带；做最终交付时，再用天穹处理成品峰值。
 
@@ -56,7 +62,7 @@
 
 ## 源码与构建
 
-Windows x64，Visual Studio 2022 C++ 工具链和 CMake 3.21+。源码包内的 `README.md` 有完整编译和测试命令。请在 [Releases](https://github.com/s17anilamgemini-ai/vesper/releases/tag/v0.7.16) 的 Assets 里选择 **`VESPER-0.7.16-source.zip`**；GitHub 自动生成的 `Source code (zip / tar.gz)` 不包含此版本的插件源码。
+Windows x64，Visual Studio 2022 C++ 工具链和 CMake 3.21+。源码包内的 `README.md` 有完整编译和测试命令。请在 [Releases](https://github.com/s17anilamgemini-ai/vesper/releases/tag/v0.7.19) 的 Assets 里选择 **`VESPER-0.7.19-source.zip`**；GitHub 自动生成的 `Source code (zip / tar.gz)` 不包含此版本的插件源码。
 
 ## 许可证
 
@@ -65,6 +71,8 @@ Windows x64，Visual Studio 2022 C++ 工具链和 CMake 3.21+。源码包内的 
 ## English
 
 A Windows x64 VST3 mastering and bus processor with EQ, resonance control, multiband dynamics and stereo processing, coloration, and peak limiting. Download the Windows build or the corresponding source archive using the links above.
+
+In 0.7.19, the top-bar Output trim is a pure gain stage **after** the limiter. It does not change gain reduction; positive trim can exceed the limiter ceiling. Double-click the Input / Output or EQ numbers to enter values, then press Enter to apply or Esc to cancel.
 
 ### Getting started
 
