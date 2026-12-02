@@ -4,7 +4,7 @@
 
 **把总线和母带收尾放进同一个插件。** VESPER 适合已经有明确听感目标、想自己决定 EQ、压缩、染色和响度做到哪一步的制作人。可以只开一个模块，也可以串起整条处理链。
 
-[下载 Windows 插件](https://github.com/s17anilamgemini-ai/vesper/releases/download/v0.7.19/VESPER-0.7.19-Windows-VST3.zip) · [下载对应源码](https://github.com/s17anilamgemini-ai/vesper/releases/download/v0.7.19/VESPER-0.7.19-source.zip) · [版本说明](https://github.com/s17anilamgemini-ai/vesper/releases/tag/v0.7.19)
+[下载 Windows 插件](https://github.com/s17anilamgemini-ai/vesper/releases/download/v0.7.19%2Bsigned.1/VESPER-0.7.19-Windows-VST3.zip) · [下载对应源码](https://github.com/s17anilamgemini-ai/vesper/releases/download/v0.7.19%2Bsigned.1/VESPER-0.7.19-source.zip) · [版本说明](https://github.com/s17anilamgemini-ai/vesper/releases/tag/v0.7.19%2Bsigned.1)
 
 ![天穹：波形、削峰与限制的监视界面](ui-preview.png)
 
@@ -152,7 +152,7 @@ Pultec 式等效：IN → 低频提升曲线 → 位置不同的低频衰减曲�
 
 ## 源码与构建
 
-Windows x64，Visual Studio 2022 C++ 工具链和 CMake 3.21+。源码包内的 `README.md` 有完整编译和测试命令。请在 [Releases](https://github.com/s17anilamgemini-ai/vesper/releases/tag/v0.7.19) 的 Assets 里选择 **`VESPER-0.7.19-source.zip`**；GitHub 自动生成的 `Source code (zip / tar.gz)` 不包含此版本的插件源码。
+Windows x64，Visual Studio 2022 C++ 工具链和 CMake 3.21+。源码包内的 `README.md` 有完整编译和测试命令。请在 [Releases](https://github.com/s17anilamgemini-ai/vesper/releases/tag/v0.7.19%2Bsigned.1) 的 Assets 里选择 **`VESPER-0.7.19-source.zip`**；GitHub 自动生成的 `Source code (zip / tar.gz)` 不包含此版本的插件源码。
 
 ## 许可证
 
