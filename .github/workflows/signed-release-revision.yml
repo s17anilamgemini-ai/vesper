@@ -1,0 +1,65 @@
+name: Publish signed release revision
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/signed-release-revision.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: signed-release-revision
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 's17anilamgemini-ai/vesper' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: s17anilamgemini-ai/vesper
+      OLD_TAG: 'v0.7.19'
+      NEW_TAG: 'v0.7.19+signed.1'
+      EXPECTED_COMMIT: 'c67ce3dff87251521580857ef023aabeff0e8fa8'
+      SIGNED_TAG_OBJECT: 'b2JqZWN0IGM2N2NlM2RmZjg3MjUxNTIxNTgwODU3ZWYwMjNhYWJlZmYwZThmYTgKdHlwZSBjb21taXQKdGFnIHYwLjcuMTkrc2lnbmVkLjEKdGFnZ2VyIHByb2RieVMxN0FHIDwyMzI1MDI5NDUrczE3YW5pbGFtZ2VtaW5pLWFpQHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbT4gMTc5NjIzNDczMSArMDAwMAoKdmVzcGVyIHYwLjcuMTkrc2lnbmVkLjEKLS0tLS1CRUdJTiBTU0ggU0lHTkFUVVJFLS0tLS0KVTFOSVUwbEhBQUFBQVFBQUFETUFBQUFMYzNOb0xXVmtNalUxTVRrQUFBQWdYRiswZHoyR29wT0dnUUdkWEs1YWNvRUM3Ywo0SzJja2FsUXFnQ21KYTFhQUFBQUFEWjJsMEFBQUFBQUFBQUFaemFHRTFNVElBQUFCVEFBQUFDM056YUMxbFpESTFOVEU1CkFBQUFRTnA4ankyaUo3N1NidDlnT2Q3RDdHYUR5aEJkc2RyR2h2c213WkxuUXBZMUl2NmgxVWN2c0Zjb2FIdUtMUS8yQWcKYXNhY0pVVU1acStjcE1seGQ2Q3dFPQotLS0tLUVORCBTU0ggU0lHTkFUVVJFLS0tLS0K'
+    steps:
+      - name: Verify the artifacts and publish the signed tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir assets
+          gh release download "$OLD_TAG" --dir assets --pattern 'VESPER-0.7.19-Windows-VST3.zip' --pattern 'VESPER-0.7.19-source.zip' --pattern 'SHA256SUMS.txt'
+          (
+            cd assets
+            sha256sum -c <<'CHECKSUMS'
+          05607167be4430cc313083b82cfbff2fb75214b0f75e9aaf47a5df7f3101b772  VESPER-0.7.19-Windows-VST3.zip
+          1f3462e71dfbf089515337d400a36220ceab9f401388edec346d15a7de583dcb  VESPER-0.7.19-source.zip
+          ada0215191c5730c932f664bdd8ad224c97dc24cdb22dab128f0f535641728b8  SHA256SUMS.txt
+          CHECKSUMS
+          )
+          git init -q signed-tag
+          cd signed-tag
+          git remote add origin "https://github.com/$GH_REPO.git"
+          git fetch --depth=1 --no-tags origin "refs/tags/$OLD_TAG"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$EXPECTED_COMMIT"
+          oid="$(printf '%s' "$SIGNED_TAG_OBJECT" | base64 -d | git mktag)"
+          echo 'S17AG ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFxftHc9hqKThoEBnVyuWnKBAu3OCtnJGpUKoApiWtWg' > allowed-signers
+          git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$PWD/allowed-signers" verify-tag "$oid"
+          git update-ref "refs/tags/$NEW_TAG" "$oid"
+          git -c "credential.helper=!gh auth git-credential" push origin "refs/tags/$NEW_TAG:refs/tags/$NEW_TAG"
+          verify() {
+            gh api graphql -f owner="${GH_REPO%/*}" -f repo="${GH_REPO#*/}" -f ref="refs/tags/$NEW_TAG" -f query='query($owner:String!,$repo:String!,$ref:String!){repository(owner:$owner,name:$repo){ref(qualifiedName:$ref){target{... on Tag{oid signature{isValid state}}}}}}' --jq '.data.repository.ref.target.signature.isValid'
+          }
+          for i in {1..8}; do
+            status="$(verify || true)"
+            if [ "$status" = true ]; then break; fi
+            sleep 3
+          done
+          test "$status" = true
+      - name: Publish the checked archives as the latest release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "$OLD_TAG" --json body --jq '.body' > release-notes.md
+          printf '\n\n## 签名重发\n\n此发布使用已验签的 Git 标签。插件和源码与上一发布逐字节一致，已安装无需重装。\n' >> release-notes.md
+          gh release create "$NEW_TAG" assets/* --draft --verify-tag --title 'VESPER 0.7.19 · 签名重发' --notes-file release-notes.md
+          gh release edit "$NEW_TAG" --draft=false --latest
